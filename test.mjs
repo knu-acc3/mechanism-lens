@@ -1,0 +1,4 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict'; import {parseNotes,makePayload,DEMO} from './core.mjs';
+test('demo is valid and sections remain observations and hypotheses',()=>{assert.deepEqual(parseNotes(JSON.stringify(DEMO)),DEMO)});
+test('model JSON fences accepted and incomplete answers rejected',()=>{assert.equal(parseNotes('```json\n'+JSON.stringify(DEMO)+'\n```').title,DEMO.title);assert.throws(()=>parseNotes('{"title":"test"}'));assert.throws(()=>parseNotes('no json'))});
+test('image and user prompt are passed in the vision request without executable HTML',()=>{let p=makePayload('data:image/jpeg;base64,QUJD','How does it work?');assert.equal(p.messages[1].content[1].image_url.url,'data:image/jpeg;base64,QUJD');assert.equal(p.messages[1].content[0].text.includes('How does it work?'),true);assert.throws(()=>makePayload('https://evil.example/image','x'))});
